@@ -1,0 +1,27 @@
+/* TUMBLEWORKS — page chrome only; the game draws itself on the canvas. */
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; background: #22303e; }
+body {
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.stage { width: min(1280px, 100vw); }
+canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: #7ec3ee;
+  cursor: crosshair;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+}
+.hint {
+  margin: 8px 4px 0;
+  color: #bcd6e8;
+  font-size: 13px;
+  text-align: center;
+}
