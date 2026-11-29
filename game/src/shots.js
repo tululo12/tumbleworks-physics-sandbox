@@ -18,79 +18,20 @@ function shotCollapse(game) {
   settle(game, 170); // let the pyramid settle
   game.world.explode(520, GROUND_Y - 60, 230, 820);
   game.plantBomb(300, GROUND_Y - 120); // a second fuse, mid-air
-  settle(game, 62); // ~half a second of tumbling debris
+  settle(game, 38); // freeze at the blast's peak: fireballs still burning,
+  // debris still clustered around the tower, star just flying off
   game.toast('💥 BOOM! The tower comes down!');
 }
 
-// Bridge, mid-crossing: a welded plank deck spans the gap, roped to the
-// cliffs, cart driving over it.
-function shotBridge(game) {
-  game.loadScene('bridge');
-  // Two stone piers in the gap: the deck rests on the cliffs and the
-  // piers, so the joints only align the planks instead of carrying the
-  // whole deck as a hanging chain. One pier left the middle span sagging
-  // 13 px under the cart; two piers (spans ~110 px) keep it level.
-  const pier1 = makeBox(470, GROUND_Y - 60, 60, 120, 'stone', { static: true });
-  const pier2 = makeBox(620, GROUND_Y - 60, 60, 120, 'stone', { static: true });
-  game.world.add(pier1);
-  game.world.add(pier2);
-  // A small stone approach ramp at the deck entrance: the deck top sits
-  // 6 px above the cliff top, and a wheel meets that step as a corner
-  // that pushes it back as hard as it lifts it — the cart wedged there
-  // and stalled. A gentle slope rolls the wheel up onto the deck
-  // instead. The ramp ends 1 px before the first plank: reaching under
-  // the plank lifted it out of the deck.
-  const ramp = makeBox(320, GROUND_Y - 121, 30, 6, 'stone', { static: true, angle: -0.15 });
-  game.world.add(ramp);
-  const deckY = GROUND_Y - 123; // plank bottoms rest on the cliff tops
-  const leftAnchor = game.world.bodies.find((b) => b.static && b.x < 400);
-  const rightAnchor = game.world.bodies.find((b) => b.static && b.x > 700);
-  let prev = null;
-  let first = null;
-  let last = null;
-  for (let i = 0; i < 6; i++) {
-    // Spacing equals the plank width (70): edge to edge, no overlap.
-    // Overlapping planks at spawn explode out of the contact solver.
-    // The first plank overlaps the left cliff top, so the deck rests on
-    // the cliff instead of cantilevering off it.
-    // Planks are 6 px thick, so the deck top sits only 6 px above the
-    // cliff tops: an 8 px plank was a step the wheel wedged against —
-    // the step's corner pushed the wheel back harder than it lifted it,
-    // and the cart stalled at the deck edge. At 6 px the corner normal
-    // points up more than back, and the wheel climbs it.
-    const x = 370 + i * 70;
-    const p = makeBox(x, deckY, 70, 6, 'wood');
-    game.world.add(p);
-    if (!first) first = p;
-    last = p;
-    // A weld (rigid angle) plus two axle pins per seam (top and bottom
-    // edge) so the deck cannot hinge: a single centre pin sags into a V
-    // under load.
-    if (prev) {
-      game.world.addJoint(makeJoint('weld', prev, p, 30, 0, -30, 0));
-      game.world.addJoint(makeJoint('axle', prev, p, 30, -2, -30, -2));
-      game.world.addJoint(makeJoint('axle', prev, p, 30, 2, -30, 2));
-    }
-    prev = p;
-  }
-  // Rope the deck ends to the cliffs so it cannot slide away.
-  if (leftAnchor && first) game.world.addJoint(makeJoint('rope', leftAnchor, first, 140, -52, -30, 0));
-  if (rightAnchor && last) game.world.addJoint(makeJoint('rope', rightAnchor, last, -140, -52, 30, 0));
-  // Pin the deck ends to the cliff tops (two pins per end, top and
-  // bottom edge): a rope only stops sliding, it does not stop the cart
-  // knocking the end plank down into the gap. Two pins lock the end
-  // plank in place without freezing the middle of the deck.
-  if (leftAnchor && first) {
-    game.world.addJoint(makeJoint('axle', leftAnchor, first, 150, -60, -35, -2));
-    game.world.addJoint(makeJoint('axle', leftAnchor, first, 150, -58, -35, 2));
-  }
-  if (rightAnchor && last) {
-    game.world.addJoint(makeJoint('axle', rightAnchor, last, -150, -60, 35, -2));
-    game.world.addJoint(makeJoint('axle', rightAnchor, last, -150, -58, 35, 2));
-  }
-  game.driveOn = true;
-  settle(game, 540);
-  game.toast('🌉 The bridge holds… barely!');
+// Catapult, mid-flight: the lever has just kicked and the payload ball
+// is free in the air, arcing toward the crate stack and its star — the
+// one criterion-1 moment v1 never showed (a body mid-flight). The
+// counterweight flies off the short end, like it should.
+function shotLaunch(game) {
+  game.loadScene('catapult');
+  settle(game, 60); // let the lever rest on the fulcrum
+  game.launchCatapult(); // its own 'LAUNCH!' toast fires here
+  settle(game, 36); // ball clear of the lever, still climbing toward the crates
 }
 
 // Dominoes, mid-topple: the ball is rolling, the chain is falling.
@@ -99,11 +40,13 @@ function shotDomino(game) {
   const ball = game.world.bodies.find((b) => b.kind === 'body' && b.shape === 'circle' && b.r === 24);
   if (ball) {
     // A heavy, dead-bounce ball plows through the run instead of bouncing back.
+    // Faster than v1 (650 vs 420): it drives deeper into the chain, so more
+    // dominoes are leaning/falling when the picture freezes.
     ball.restitution = 0.08;
-    ball.vx = 420;
+    ball.vx = 650;
     ball.vy = 40;
   }
-  settle(game, 150);
+  settle(game, 200);
   game.toast('🎲 Dominoes are falling!');
 }
 
@@ -151,7 +94,7 @@ function shotBuild(game) {
 }
 
 export function runShot(game, name) {
-  const shots = { collapse: shotCollapse, bridge: shotBridge, domino: shotDomino, build: shotBuild };
+  const shots = { collapse: shotCollapse, launch: shotLaunch, domino: shotDomino, build: shotBuild };
   const fn = shots[name] || shotCollapse;
   fn(game);
 }

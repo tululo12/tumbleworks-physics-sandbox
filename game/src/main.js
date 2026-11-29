@@ -1,6 +1,6 @@
 // main.js: the game itself — state, the fixed-step loop, scene loading,
 // spawning, actions, toasts and the deterministic shot mode the
-// screenshots are taken in (?shot=collapse|bridge|domino|build).
+// screenshots are taken in (?shot=collapse|launch|domino|build).
 
 import { VIEW_W, VIEW_H, STEP, TOOLS, GROUND_Y, PLAY_TOP, PANEL_X, mulberry32 } from './config.js';
 import { World, makeBox, makeCircle } from './physics.js';
