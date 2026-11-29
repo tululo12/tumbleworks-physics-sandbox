@@ -31,7 +31,9 @@ function shotLaunch(game) {
   game.loadScene('catapult');
   settle(game, 60); // let the lever rest on the fulcrum
   game.launchCatapult(); // its own 'LAUNCH!' toast fires here
-  settle(game, 36); // ball clear of the lever, still climbing toward the crates
+  settle(game, 44); // ball well clear of the lever tip (widest readable
+  // air gap in the 40/42/44 sweep), still high in its arc toward the
+  // crates — freeze 36 left it touching the tip, unreadable at small scale
 }
 
 // Dominoes, mid-topple: the ball is rolling, the chain is falling.
