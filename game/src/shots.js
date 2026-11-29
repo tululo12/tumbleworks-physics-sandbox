@@ -31,9 +31,11 @@ function shotLaunch(game) {
   game.loadScene('catapult');
   settle(game, 60); // let the lever rest on the fulcrum
   game.launchCatapult(); // its own 'LAUNCH!' toast fires here
-  settle(game, 44); // ball well clear of the lever tip (widest readable
-  // air gap in the 40/42/44 sweep), still high in its arc toward the
-  // crates — freeze 36 left it touching the tip, unreadable at small scale
+  settle(game, 36); // v4: back to 36 after the zoom sweep — under the 1.6x
+  // shot zoom the diagonal lever + ball at its tip reads as a catapult
+  // launch at cell scale; freeze 44's separated ball left a horizontal
+  // plank that reads as floating lumber, and its "gap" never materialised
+  // in the cell (0-3px). Ball is high in its arc toward the crates.
 }
 
 // Dominoes, mid-topple: the ball is rolling, the chain is falling.

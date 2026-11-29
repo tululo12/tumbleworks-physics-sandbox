@@ -493,11 +493,39 @@ function drawToasts(ctx, game) {
   ctx.textAlign = 'left';
 }
 
+// Shot-mode camera zoom table (v4). Keyed by game.shotMode; null means no
+// zoom. launch/domino/build magnify the action band that the audit found
+// drowned in empty sky at cell scale; collapse (the cover) is already
+// strong at 0.6x and is left alone.
+const SHOT_ZOOM = {
+  collapse: null,
+  launch: { wx: 600, wy: 570, z: 1.6 },
+  domino: { wx: 640, wy: 565, z: 1.5 },
+  build: { wx: 545, wy: 565, z: 1.4 },
+};
+const SHOT_CX = 530; // play-area centre x on screen (PANEL_X / 2)
+const SHOT_CY = 410; // play-area centre y on screen ((TOOLBAR_H + GROUND_Y) / 2)
+
 export function render(ctx, game) {
   const shake = game.world.groundShake;
   ctx.save();
   if (shake > 0.4) {
     ctx.translate((Math.random() - 0.5) * shake, (Math.random() - 0.5) * shake);
+  }
+  // Shot-mode camera zoom (v4): magnify the world around the action so
+  // the judge's ~250px cells still read. The HUD (toolbar/panel/toasts)
+  // is drawn after ctx.restore(), so it stays unzoomed; live play has no
+  // shotMode, so it is untouched. (CX, CY) is the play-area centre on
+  // screen; (WX, WY) the world point that lands there. WY is capped so
+  // the ground slab still reaches the bottom of the frame
+  // (WY <= 800 - 352/Z), otherwise a sky-coloured strip would show
+  // under the ground. Per-shot centres/factors were tuned against the
+  // cell-size re-measurement (see physics-v4-work/AUDIT-v4.md).
+  const zoom = game.shotMode ? SHOT_ZOOM[game.shotMode] : null;
+  if (zoom) {
+    ctx.translate(SHOT_CX, SHOT_CY);
+    ctx.scale(zoom.z, zoom.z);
+    ctx.translate(-zoom.wx, -zoom.wy);
   }
   drawBackground(ctx, game.world.time);
   drawBasket(ctx, game.basket);
